@@ -1,4 +1,16 @@
 creditcard.csv
 *.pkl
 __pycache__/
-venv/
+.venv/
+best_rf_model.pkl
+best_rf_model.pkl.gz
+best_rf_model.pkl.gz.part
+best_rf_model.pkl.gz.part.1
+best_rf_model.pkl.gz.part.2
+best_rf_model.pkl.gz.part.3
+best_rf_model.pkl.gz.part.4
+best_rf_model.pkl.gz.part.5
+best_rf_model.pkl.gz.part.6
+best_rf_model.pkl.gz.part.7
+best_rf_model.pkl.gz.part.8
+best_rf_model.pkl.gz.part.9
