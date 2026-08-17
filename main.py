@@ -9,7 +9,6 @@ import pandas as pd
 import seaborn as sns
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
 from pyod.models.lof import LOF
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.metrics import classification_report, roc_auc_score
@@ -23,15 +22,6 @@ CLASS_DIST_PATH = "class_distribution.png"
 CORR_MATRIX_PATH = "correlation_matrix.png"
 
 app = FastAPI(title="Fraud Detector API")
-model = None
-
-
-class PredictionRequest(BaseModel):
-    features: list[float]
-
-
-class PredictionResponse(BaseModel):
-    prediction: int
 
 
 def _metrics_for(y_true, y_pred):
@@ -105,21 +95,6 @@ def train_and_save_model():
     print(f"Saved model to {MODEL_PATH} and metrics to {METRICS_PATH}")
 
 
-def load_trained_model():
-    global model
-    if not os.path.exists(MODEL_PATH):
-        raise FileNotFoundError(
-            "No trained model found. Run `python start.py` first to train and save artifacts."
-        )
-    model = joblib.load(MODEL_PATH)
-    return model
-
-
-@app.on_event("startup")
-def on_startup():
-    load_trained_model()
-
-
 @app.get("/metrics")
 def get_metrics():
     if not os.path.exists(METRICS_PATH):
@@ -144,8 +119,3 @@ def correlation_matrix_plot():
         raise HTTPException(status_code=404, detail="Plot not found. Train first.")
     return FileResponse(CORR_MATRIX_PATH, media_type="image/png")
 
-
-@app.post("/predict", response_model=PredictionResponse)
-def predict(request_data: PredictionRequest):
-    prediction = model.predict([request_data.features])
-    return PredictionResponse(prediction=int(prediction[0]))
